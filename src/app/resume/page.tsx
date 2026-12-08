@@ -14,8 +14,11 @@ import ReactMarkdown, { defaultUrlTransform } from 'react-markdown'
 import rehypeHighlight from 'rehype-highlight'
 import remarkGfm from 'remark-gfm'
 import BackHome from '@/components/page/backHome'
+import ResumePrintArticles from './_components/ResumePrintArticles'
 import ResumePrintButton from './_components/ResumePrintButton'
+import ResumePrintProvider from './_components/ResumePrintProvider'
 import { resumeData } from './_data/resume'
+import { resumeDataByLocale, type ResumeLocale } from './_data/resumeLocales'
 import type { ResumeLink, ResumeLevel } from './_data/types'
 import { buildResumeMarkdown } from './_lib/buildResumeMarkdown'
 
@@ -153,18 +156,22 @@ function CompactList({
   )
 }
 
-function PrintResume() {
+function PrintResume({ locale }: { locale: ResumeLocale }) {
+  const data = resumeDataByLocale[locale]
+
   return (
     <article
-      aria-label="PDF 简历"
+      aria-label={locale === 'zh' ? 'PDF 简历' : 'PDF Resume'}
       className="resume-print-page prose mx-auto my-10 max-w-3xl rounded-md bg-white p-6"
+      data-lang={locale}
+      lang={locale === 'zh' ? 'zh-CN' : 'en'}
     >
       <header className="mb-6 text-center">
         <h1 className="m-0 text-4xl font-bold text-slate-950">
-          {resumeData.profile.name}
+          {data.profile.name}
         </h1>
         <p className="mb-0 mt-2 text-lg font-medium text-slate-700">
-          {resumeData.profile.title}
+          {data.profile.title}
         </p>
       </header>
       <ReactMarkdown
@@ -172,7 +179,7 @@ function PrintResume() {
         remarkPlugins={[remarkGfm]}
         urlTransform={resumeUrlTransform}
       >
-        {buildResumeMarkdown(resumeData)}
+        {buildResumeMarkdown(data, locale)}
       </ReactMarkdown>
     </article>
   )
@@ -180,7 +187,7 @@ function PrintResume() {
 
 export default function Resume() {
   return (
-    <>
+    <ResumePrintProvider>
       <main className="resume-web-page resume-page mx-auto max-w-5xl rounded-lg border border-slate-200 bg-white shadow-sm">
         <header className="resume-section border-b border-slate-200 bg-slate-50/80 p-6 sm:p-8 print:border-b print:bg-white print:p-0 print:pb-3">
         <div className="resume-header-row flex flex-col gap-6 sm:flex-row sm:items-start sm:justify-between print:flex-row print:gap-4">
@@ -392,7 +399,10 @@ export default function Resume() {
           <BackHome />
         </div>
       </main>
-      <PrintResume />
-    </>
+      <ResumePrintArticles
+        en={<PrintResume locale="en" />}
+        zh={<PrintResume locale="zh" />}
+      />
+    </ResumePrintProvider>
   )
 }

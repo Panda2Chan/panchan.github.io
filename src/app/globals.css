@@ -188,12 +188,17 @@
   }
 
   .resume-print-page {
-    display: block !important;
     margin-bottom: 0;
     margin-left: auto;
     margin-right: auto;
     overflow-wrap: anywhere;
     padding-bottom: 0;
+  }
+
+  /* 只打印当前选中的语言版本 */
+  .resume-print-root[data-print-lang='zh'] .resume-print-page[data-lang='zh'],
+  .resume-print-root[data-print-lang='en'] .resume-print-page[data-lang='en'] {
+    display: block !important;
   }
 
   .resume-print-page h2,
